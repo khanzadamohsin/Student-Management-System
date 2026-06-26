@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School LMS (Attendance + Quiz)</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- External CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. AUTHENTICATION SECTION -->
+    <div id="auth-section">
+        <div id="login-form" class="auth-box">
+            <div class="mb-4">
+                <i class="fas fa-school fa-3x text-primary mb-2"></i>
+                <h3 class="fw-bold text-dark">School Portal</h3>
+                <p class="text-muted">Attendance & Quiz System</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="form-floating mb-3 text-start">
+                    <input type="text" id="login-user" class="form-control" placeholder="username" required>
+                    <label>Username</label>
+                </div>
+                <div class="form-floating mb-3 text-start">
+                    <input type="password" id="login-pass" class="form-control" placeholder="password" required>
+                    <label>Password</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-3 mb-3 fw-bold shadow">Login Now</button>
+                
+                <button type="button" onclick="hardResetSystem()" class="btn btn-link btn-sm text-secondary text-decoration-none">
+                    <i class="fas fa-sync-alt me-1"></i> Fix Login Issues (Reset Data)
+                </button>
+            </form>
+            
+            <div class="alert alert-warning border mt-3 py-2 small text-muted text-start">
+                <strong>Logins:</strong><br>
+                Admin: <b>admin / 123</b><br>
+                Teacher: <b>ali / 123</b><br>
+                Student: <b>std1 / 123</b> ...to... <b>std50</b>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD SECTION -->
+    <div id="dashboard-section">
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h4 class="mb-4 text-center fw-bold text-white"><i class="fas fa-graduation-cap text-warning me-2"></i>EduTrack</h4>
+            
+            <div class="d-flex align-items-center mb-4 p-3 bg-white bg-opacity-10 rounded-3">
+                <img src="https://ui-avatars.com/api/?name=User&background=random" id="user-avatar" class="rounded-circle me-3" width="40">
+                <div>
+                    <h6 class="m-0 fw-bold" id="display-user">User</h6>
+                    <small class="text-white-50" id="display-role">Role</small>
+                </div>
+            </div>
+
+            <nav>
+                <div onclick="showSection('home')" class="nav-link active" id="btn-home">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </div>
+
+                <!-- Admin Menu -->
+                <div id="admin-menu" style="display: none;">
+                    <div onclick="showSection('manage-teachers')" class="nav-link" id="btn-manage-teachers">
+                        <i class="fas fa-chalkboard-teacher"></i> Manage Teachers
+                    </div>
+                    <div onclick="showSection('manage-students')" class="nav-link" id="btn-manage-students">
+                        <i class="fas fa-users-cog"></i> Manage Students
+                    </div>
+                </div>
+                
+                <!-- Teacher Menu -->
+                <div id="teacher-menu" style="display: none;">
+                    <div onclick="showSection('attendance')" class="nav-link" id="btn-attendance">
+                        <i class="fas fa-clipboard-check"></i> Mark Attendance
+                    </div>
+                    <div onclick="showSection('history')" class="nav-link" id="btn-history-teacher">
+                        <i class="fas fa-history"></i> View History
+                    </div>
+                    <!-- New Quiz Link -->
+                    <div onclick="showSection('create-quiz')" class="nav-link" id="btn-create-quiz">
+                        <i class="fas fa-question-circle"></i> Create Quiz
+                    </div>
+                </div>
+
+                <!-- Student Menu -->
+                <div id="student-menu" style="display: none;">
+                    <div onclick="showSection('report')" class="nav-link" id="btn-report">
+                        <i class="fas fa-chart-pie"></i> My Report
+                    </div>
+                    <!-- New Quiz Link -->
+                    <div onclick="showSection('take-quiz')" class="nav-link" id="btn-take-quiz">
+                        <i class="fas fa-pen-alt"></i> Take Quiz
+                    </div>
+                </div>
+            </nav>
+
+            <button onclick="logout()" class="btn btn-danger w-100 mt-5 shadow-sm fw-bold">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            
+            <!-- A. HOME -->
+            <div id="section-home" class="content-section active">
+                <div class="dashboard-card bg-primary text-white p-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="position-relative z-1">
+                        <h2 class="fw-bold">Welcome Back, <span id="welcome-name">User</span>!</h2>
+                        <p class="mb-0 opacity-75">School Management System</p>
+                    </div>
+                    <i class="fas fa-chalkboard-teacher position-absolute" style="font-size: 150px; right: -20px; bottom: -40px; opacity: 0.1;"></i>
+                </div>
+
+                <div class="row g-4" id="admin-widgets">
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center border-bottom border-primary border-4">
+                            <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+                            <h2 class="fw-bold text-dark m-0" id="total-students-count">0</h2>
+                            <small class="text-muted">Students</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center border-bottom border-success border-4">
+                            <i class="fas fa-layer-group fa-2x text-success mb-2"></i>
+                            <h2 class="fw-bold text-dark m-0" id="total-classes-count">4</h2>
+                            <small class="text-muted">Classes</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center border-bottom border-warning border-4">
+                            <i class="fas fa-user-tie fa-2x text-warning mb-2"></i>
+                            <h2 class="fw-bold text-dark m-0" id="total-teachers-count">0</h2>
+                            <small class="text-muted">Teachers</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center border-bottom border-info border-4">
+                            <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                            <h2 class="fw-bold text-dark m-0">Today</h2>
+                            <small class="text-muted" id="current-date-display">Date</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B1. MANAGE TEACHERS -->
+            <div id="section-manage-teachers" class="content-section">
+                <h3 class="fw-bold mb-4">Manage Teachers</h3>
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <h5 class="mb-3 fw-bold text-primary">Add Teacher</h5>
+                            <form onsubmit="addTeacher(event)">
+                                <div class="mb-3"><label class="small text-muted">Name</label><input type="text" id="new-teacher-name" class="form-control" required></div>
+                                <div class="mb-3"><label class="small text-muted">Username</label><input type="text" id="new-teacher-user" class="form-control" required></div>
+                                <div class="mb-3"><label class="small text-muted">Password</label><input type="password" id="new-teacher-pass" class="form-control" required></div>
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">Add Teacher</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="dashboard-card">
+                            <h5 class="fw-bold mb-3">Teacher List</h5>
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-striped align-middle"><thead class="table-light sticky-top"><tr><th>Name</th><th>Username</th><th>Action</th></tr></thead><tbody id="admin-teacher-list"></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B2. MANAGE STUDENTS -->
+            <div id="section-manage-students" class="content-section">
+                <h3 class="fw-bold mb-4">Manage Students</h3>
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <h5 class="mb-3 fw-bold text-primary">Add Student</h5>
+                            <form onsubmit="addStudent(event)">
+                                <div class="mb-2"><label class="small text-muted">Name</label><input type="text" id="new-name" class="form-control" required></div>
+                                <div class="mb-2"><label class="small text-muted">Roll No</label><input type="text" id="new-roll" class="form-control" required></div>
+                                <div class="mb-2"><label class="small text-muted">Class</label>
+                                    <select id="new-class" class="form-select">
+                                        <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                                        <option value="ICS 1">ICS Part 1</option><option value="ICS 2">ICS Part 2</option>
+                                    </select>
+                                </div>
+                                <hr>
+                                <div class="mb-2"><label class="small text-muted">Username</label><input type="text" id="new-student-user" class="form-control" required></div>
+                                <div class="mb-3"><label class="small text-muted">Password</label><input type="password" id="new-student-pass" class="form-control" required></div>
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">Add Student</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="dashboard-card">
+                            <div class="d-flex justify-content-between mb-3"><h5 class="fw-bold m-0">Student List</h5><select id="admin-class-filter" class="form-select w-auto form-select-sm" onchange="loadAdminStudentList()"><option value="All">All</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option><option value="ICS 1">ICS 1</option><option value="ICS 2">ICS 2</option></select></div>
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-striped align-middle"><thead class="table-light sticky-top"><tr><th>Name</th><th>User</th><th>Class</th><th>Action</th></tr></thead><tbody id="admin-student-list"></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. ATTENDANCE (UPDATED WITH FULL LABELS) -->
+            <div id="section-attendance" class="content-section">
+                <h3 class="fw-bold mb-4">Mark Attendance</h3>
+                <div class="dashboard-card">
+                    <div class="row g-3 align-items-end mb-4 bg-light p-3 rounded-3">
+                        <div class="col-md-3"><label class="fw-bold small text-muted">DATE</label><input type="date" id="attendance-date" class="form-control border-0 shadow-sm"></div>
+                        <div class="col-md-3"><label class="fw-bold small text-muted">CLASS</label><select id="teacher-class-select" class="form-select border-0 shadow-sm" onchange="loadTeacherTable()"><option value="" disabled selected>-- Select --</option><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option><option value="ICS 1">ICS 1</option><option value="ICS 2">ICS 2</option></select></div>
+                        <div class="col-md-3"><label class="fw-bold small text-muted">SUBJECT</label><select id="attendance-subject" class="form-select border-0 shadow-sm"><option value="" disabled selected>-- Select --</option><option value="CS">Comp Sci</option><option value="Math">Math</option><option value="Eng">English</option></select></div>
+                        <div class="col-md-3 text-end"><span class="text-muted small">Select details first.</span></div>
+                    </div>
+                    <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-light"><tr><th>Roll</th><th>Name</th><th class="text-center">Status</th></tr></thead><tbody id="student-table-body"><tr><td colspan="3" class="text-center text-muted py-5">Select Class</td></tr></tbody></table></div>
+                    <div class="text-end mt-4 pt-3 border-top"><div id="save-success-msg" class="alert alert-success d-none mb-3 fade-in-up"><i class="fas fa-check-circle me-2"></i> Saved!</div><button onclick="saveAttendance()" class="btn btn-success px-5 py-2 fw-bold shadow">Save Attendance</button></div>
+                </div>
+            </div>
+
+            <!-- D. HISTORY -->
+            <div id="section-history" class="content-section">
+                <h3 class="fw-bold mb-4">Attendance History</h3>
+                <div class="dashboard-card">
+                    <div class="row g-3 mb-3"><div class="col-md-4"><input type="date" id="history-date" class="form-control"></div><div class="col-md-4"><select id="history-class" class="form-select"><option value="Class 9">Class 9</option><option value="Class 10">Class 10</option><option value="ICS 1">ICS 1</option><option value="ICS 2">ICS 2</option></select></div><div class="col-md-4"><button onclick="checkHistory()" class="btn btn-primary w-100">Fetch</button></div></div>
+                    <table class="table table-bordered"><thead class="table-light"><tr><th>Name</th><th>Class</th><th>Subject</th><th>Status</th></tr></thead><tbody id="history-table-body"></tbody></table>
+                </div>
+            </div>
+
+            <!-- E. STUDENT REPORT -->
+            <div id="section-report" class="content-section">
+                <h3 class="fw-bold mb-4">My Attendance</h3>
+                <div class="row mt-4">
+                    <div class="col-md-4"><div class="dashboard-card text-center"><div class="display-4 text-success fw-bold mb-2" id="std-present">0</div><span class="badge bg-success bg-opacity-10 text-success rounded-pill">Present</span></div></div>
+                    <div class="col-md-4"><div class="dashboard-card text-center"><div class="display-4 text-danger fw-bold mb-2" id="std-absent">0</div><span class="badge bg-danger bg-opacity-10 text-danger rounded-pill">Absent</span></div></div>
+                    <div class="col-md-4"><div class="dashboard-card text-center"><div class="display-4 text-primary fw-bold mb-2" id="std-percentage">0%</div><span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">Rate</span></div></div>
+                </div>
+                <div class="dashboard-card"><h5 class="fw-bold mb-3">Detailed History</h5><ul class="list-group list-group-flush" id="std-history-list"></ul></div>
+            </div>
+
+            <!-- F. CREATE QUIZ (Teacher) -->
+            <div id="section-create-quiz" class="content-section">
+                <h3 class="fw-bold mb-4">Create New Quiz</h3>
+                <div class="dashboard-card">
+                    <form onsubmit="addQuizQuestion(event)">
+                        <!-- UPDATED: Class and Subject Selection with Counter -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">Select Class</label>
+                                <select id="quiz-class" class="form-select" onchange="updateQuizCount()" required>
+                                    <option value="Class 9">Class 9</option>
+                                    <option value="Class 10">Class 10</option>
+                                    <option value="ICS 1">ICS Part 1</option>
+                                    <option value="ICS 2">ICS Part 2</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted">Select Subject</label>
+                                <select id="quiz-subject" class="form-select" onchange="updateQuizCount()" required>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="English">English</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Question Count Display -->
+                        <div class="alert alert-info py-2 small mb-3 border-0 bg-opacity-10 bg-primary text-primary" id="quiz-count-info">
+                            <i class="fas fa-database me-2"></i> 
+                            Uploaded Questions: <b id="uploaded-count">0</b> | 
+                            Pending Upload: <b id="pending-count" class="text-danger">0</b>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Question</label>
+                            <input type="text" id="quiz-question" class="form-control" placeholder="e.g. What is the brain of computer?" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6"><input type="text" id="opt-a" class="form-control" placeholder="Option A" required></div>
+                            <div class="col-md-6"><input type="text" id="opt-b" class="form-control" placeholder="Option B" required></div>
+                            <div class="col-md-6"><input type="text" id="opt-c" class="form-control" placeholder="Option C" required></div>
+                            <div class="col-md-6"><input type="text" id="opt-d" class="form-control" placeholder="Option D" required></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Correct Option</label>
+                            <select id="correct-opt" class="form-select" required>
+                                <option value="A">Option A</option>
+                                <option value="B">Option B</option>
+                                <option value="C">Option C</option>
+                                <option value="D">Option D</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Add Next Question</button>
+                    </form>
+
+                    <!-- Time & Upload -->
+                    <div class="mt-4 p-3 bg-light rounded border">
+                        <label class="form-label fw-bold small text-muted">Quiz Duration (Minutes)</label>
+                        <input type="number" id="quiz-duration" class="form-control mb-2" value="10" min="1">
+                        <button onclick="uploadQuiz()" class="btn btn-success w-100 fw-bold shadow-sm">
+                            <i class="fas fa-cloud-upload-alt me-2"></i> Upload & Publish Quiz
+                        </button>
+                        
+                        <!-- NEW VISUAL UPLOAD MESSAGE (Replacing Alert) -->
+                        <div id="quiz-upload-msg" class="alert alert-success mt-3 d-none fade-in-up">
+                            <!-- JS will inject content here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- G. TAKE QUIZ (Student) -->
+            <div id="section-take-quiz" class="content-section">
+                <h3 class="fw-bold mb-4">Take Quiz</h3>
+                <div class="dashboard-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <select id="student-quiz-subject" class="form-select w-auto" onchange="loadStudentQuiz()">
+                            <option value="" disabled selected>Select Subject</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English">English</option>
+                        </select>
+                        
+                        <div class="text-end">
+                            <div class="h4 fw-bold text-primary mb-0" id="quiz-score-display"></div>
+                            <div id="timer-display" class="badge bg-danger fs-5 d-none p-2">Time: 00:00</div>
+                        </div>
+                    </div>
+
+                    <div id="quiz-container">
+                        <p class="text-muted text-center py-5">Please select a subject to start.</p>
+                    </div>
+
+                    <button onclick="submitQuiz()" id="submit-quiz-btn" class="btn btn-success w-100 mt-4 fw-bold d-none">Submit Quiz</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- External Script File Link -->
+    <script src="script.js"></script>
+</body>
+</html>

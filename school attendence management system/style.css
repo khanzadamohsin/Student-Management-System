@@ -1,0 +1,80 @@
+body { background-color: #f0f2f5; font-family: 'Poppins', sans-serif; overflow-x: hidden; }
+
+/* AUTH SCREEN */
+#auth-section { 
+    min-height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.auth-box { 
+    background: rgba(255, 255, 255, 0.95); 
+    padding: 40px; 
+    border-radius: 20px; 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+    width: 100%; 
+    max-width: 420px; 
+    text-align: center; 
+}
+
+/* DASHBOARD */
+#dashboard-section { display: none; min-height: 100vh; }
+.sidebar { 
+    width: 260px; 
+    background: linear-gradient(180deg, #2c3e50 0%, #000000 100%); 
+    color: white; 
+    min-height: 100vh; 
+    padding: 20px; 
+    position: fixed; 
+    top: 0; left: 0; 
+    overflow-y: auto; 
+    z-index: 1000;
+}
+.main-content { margin-left: 260px; padding: 30px; width: calc(100% - 260px); }
+
+/* NAVIGATION */
+.nav-link { 
+    color: rgba(255,255,255,0.7); 
+    margin-bottom: 10px; 
+    padding: 12px 15px; 
+    border-radius: 10px; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    font-size: 0.95rem;
+}
+.nav-link:hover, .nav-link.active { 
+    background: rgba(255,255,255,0.15); 
+    color: #fff; 
+    transform: translateX(5px);
+}
+.nav-link i { width: 25px; }
+
+/* CARDS */
+.dashboard-card { 
+    background: white; 
+    border-radius: 15px; 
+    padding: 25px; 
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05); 
+    margin-bottom: 25px; 
+    transition: transform 0.3s;
+}
+.dashboard-card:hover { transform: translateY(-5px); }
+
+/* SECTIONS */
+.content-section { display: none; animation: fadeIn 0.4s; }
+.content-section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* CUSTOM BUTTONS & ALERTS */
+.btn-check:checked + .btn-outline-success { background-color: #198754; color: white; border-color: #198754; }
+.btn-check:checked + .btn-outline-danger { background-color: #dc3545; color: white; border-color: #dc3545; }
+.btn-group-sm > .btn { padding: 0.25rem 0.8rem; font-size: 0.875rem; }
+
+.fade-in-up { animation: fadeInUp 0.5s ease-out; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    .sidebar { width: 100%; position: relative; min-height: auto; }
+    .main-content { margin-left: 0; width: 100%; }
+}
